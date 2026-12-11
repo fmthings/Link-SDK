@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.0.0 (2026-12-11)
 
 - The standalone SDK provides the Dart device API, Flutter BLE and USB
   transports, CV app players and pages, and mobile instrument inputs.
