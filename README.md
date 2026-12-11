@@ -3,6 +3,8 @@
 
 Build apps that connect to a Link module, configure it, and schedule CV and Gate output. The SDK provides a pure Dart device API, Flutter adapters for BLE and USB MIDI SysEx, and optional packages for building CV apps.
 
+![FM Link Sample](images/Sample.png)
+
 ## Repository layout
 
 | Directory | Package | Purpose |
