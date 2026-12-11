@@ -10,7 +10,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.1.0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.0'
@@ -52,7 +52,7 @@ jobs:
             build: windows
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.1.0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.0'
