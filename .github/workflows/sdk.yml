@@ -64,11 +64,17 @@ jobs:
       - name: Build the standalone CV probe
         shell: bash
         run: |
-          bash tool/export_sdk.sh HEAD "$RUNNER_TEMP/link-sdk.tar"
-          mkdir "$RUNNER_TEMP/link-sdk"
-          tar -xf - -C "$RUNNER_TEMP/link-sdk" < "$RUNNER_TEMP/link-sdk.tar"
-          cd "$RUNNER_TEMP/link-sdk"
-          python3 tool/prepare_probe.py ${{ matrix.platform }}
+          temp="$RUNNER_TEMP"
+          python=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            temp="$(cygpath -u "$temp")"
+            python=python
+          fi
+          bash tool/export_sdk.sh HEAD "$temp/link-sdk.tar"
+          mkdir "$temp/link-sdk"
+          cd "$temp/link-sdk"
+          tar -xf ../link-sdk.tar
+          "$python" tool/prepare_probe.py ${{ matrix.platform }}
           cd flutter_ble/example
           flutter pub get
           flutter build ${{ matrix.build }} --debug --no-pub
