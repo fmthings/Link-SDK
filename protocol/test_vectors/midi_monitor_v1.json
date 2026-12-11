@@ -1,0 +1,64 @@
+{
+  "records": [
+    {
+      "source": 0,
+      "output": false,
+      "status": 144,
+      "length": 2,
+      "data1": 60,
+      "data2": 100,
+      "timestamp_ms": 1234,
+      "packed": 105353744,
+      "description": "Note On C3 · 100",
+      "inject_hex": "000090023c64d2040000"
+    },
+    {
+      "source": 1,
+      "output": true,
+      "status": 178,
+      "length": 2,
+      "data1": 1,
+      "data2": 74,
+      "timestamp_ms": 1235,
+      "packed": 77608533,
+      "description": "CC 1 · 74",
+      "inject_hex": "0101b202014ad3040000"
+    },
+    {
+      "source": 2,
+      "output": true,
+      "status": 248,
+      "length": 0,
+      "data1": 0,
+      "data2": 0,
+      "timestamp_ms": 4294967295,
+      "packed": 7942,
+      "description": "Clock",
+      "inject_hex": "0201f8000000ffffffff"
+    },
+    {
+      "source": 0,
+      "output": false,
+      "status": 144,
+      "length": 2,
+      "data1": 60,
+      "data2": 0,
+      "timestamp_ms": 0,
+      "packed": 496144,
+      "description": "Note Off C3 · 0",
+      "inject_hex": "000090023c0000000000"
+    },
+    {
+      "source": 2,
+      "output": false,
+      "status": 153,
+      "length": 2,
+      "data1": 53,
+      "data2": 58,
+      "timestamp_ms": 78291,
+      "packed": 61256498,
+      "description": "Note On F2 · 58",
+      "inject_hex": "02009902353ad3310100"
+    }
+  ]
+}

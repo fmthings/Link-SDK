@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.14)
+set(PROJECT_NAME "fmlink_usb")
+project(${PROJECT_NAME} LANGUAGES CXX)
+
+set(PLUGIN_NAME "fmlink_usb_plugin")
+add_library(${PLUGIN_NAME} SHARED "fmlink_usb_plugin.cpp")
+apply_standard_settings(${PLUGIN_NAME})
+# The transport handles exceptions raised by C++/WinRT in the worker.
+get_target_property(PLUGIN_DEFINITIONS ${PLUGIN_NAME} COMPILE_DEFINITIONS)
+if(PLUGIN_DEFINITIONS)
+  list(REMOVE_ITEM PLUGIN_DEFINITIONS "_HAS_EXCEPTIONS=0")
+  set_property(TARGET ${PLUGIN_NAME} PROPERTY COMPILE_DEFINITIONS "${PLUGIN_DEFINITIONS}")
+endif()
+target_compile_features(${PLUGIN_NAME} PRIVATE cxx_std_17)
+target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL NOMINMAX)
+target_include_directories(${PLUGIN_NAME} INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin windowsapp)
+set(fmlink_usb_bundled_libraries "" PARENT_SCOPE)

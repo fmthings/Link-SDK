@@ -1,0 +1,74 @@
+name: SDK
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+      - name: Test the standalone release source
+        shell: bash
+        run: |
+          bash tool/export_sdk.sh HEAD "$RUNNER_TEMP/link-sdk.tar"
+          mkdir "$RUNNER_TEMP/link-sdk"
+          tar -xf "$RUNNER_TEMP/link-sdk.tar" -C "$RUNNER_TEMP/link-sdk"
+          cd "$RUNNER_TEMP/link-sdk"
+          (cd dart && dart pub get && dart analyze && dart test)
+          for package in apps instrument_inputs flutter_app_widgets flutter_usb flutter_ble flutter_ble/example; do
+            (
+              cd "$package"
+              flutter pub get
+              flutter analyze --no-pub
+              if [[ -d test ]]; then flutter test --no-pub; fi
+            )
+          done
+          c++ -std=c++17 flutter_usb/windows/test/control_sysex_test.cpp -o "$RUNNER_TEMP/usb_envelope"
+          "$RUNNER_TEMP/usb_envelope"
+
+  consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-latest
+            build: macos
+          - platform: ios
+            runner: macos-latest
+            build: ios --no-codesign
+          - platform: android
+            runner: ubuntu-latest
+            build: apk
+          - platform: windows
+            runner: windows-latest
+            build: windows
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build the standalone CV probe
+        shell: bash
+        run: |
+          bash tool/export_sdk.sh HEAD "$RUNNER_TEMP/link-sdk.tar"
+          mkdir "$RUNNER_TEMP/link-sdk"
+          tar -xf "$RUNNER_TEMP/link-sdk.tar" -C "$RUNNER_TEMP/link-sdk"
+          cd "$RUNNER_TEMP/link-sdk"
+          python3 tool/prepare_probe.py ${{ matrix.platform }}
+          cd flutter_ble/example
+          flutter pub get
+          flutter build ${{ matrix.build }} --debug --no-pub

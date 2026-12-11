@@ -1,0 +1,17 @@
+name: link_ble_example
+publish_to: none
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  fmlink_sdk:
+    path: ../../dart
+  fmlink_ble:
+    path: ..
+  fmlink_usb:
+    path: ../../flutter_usb
+  material_ui: 1.11.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

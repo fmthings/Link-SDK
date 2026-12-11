@@ -1,0 +1,29 @@
+name: fmlink_usb
+description: USB MIDI SysEx transport for Apple, Android, and Windows.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  fmlink_sdk:
+    path: ../dart
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.fmthings.fmlink_usb
+        pluginClass: FmLinkUsbPlugin
+      windows:
+        pluginClass: FmLinkUsbPluginCApi
+      ios:
+        pluginClass: FmLinkUsbPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: FmLinkUsbPlugin
+        sharedDarwinSource: true

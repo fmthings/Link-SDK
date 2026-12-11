@@ -1,0 +1,15 @@
+name: fmlink_apps
+description: App models, CV players, and instrument mappings.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  fmlink_sdk:
+    path: ../dart
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,23 @@
+{
+  "transport": "FM Link BLE Control",
+  "version": 1,
+  "uuids": {
+    "service": "a5e2a226-fe1a-4b03-aaec-2b6ce886e2f5",
+    "rx": "a5e2a226-fe1a-4b03-aaec-2b6c00000002",
+    "tx": "a5e2a226-fe1a-4b03-aaec-2b6c00000003",
+    "wifi_security": "a5e2a226-fe1a-4b03-aaec-2b6c00000004"
+  },
+  "fragment_header_bytes": 6,
+  "max_frame_bytes": 276,
+  "max_fragment_bytes": 282,
+  "timeout_ms": 2000,
+  "header": {
+    "0": "version=1",
+    "1": "flags START=1 END=2, other bits zero",
+    "2..3": "message_id uint16 little-endian, nonzero",
+    "4..5": "offset uint16 little-endian"
+  },
+  "rx": "Write with response; normal connected peers may read/write Control; one in-flight request",
+  "tx": "Indicate; subscribe before writing; same message_id as request",
+  "security": "Ordinary BLE stays plain. Wi-Fi credentials require encryption established by reading wifi_security. No persistent bonding."
+}

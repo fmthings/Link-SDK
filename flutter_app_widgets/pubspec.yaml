@@ -1,0 +1,25 @@
+name: fmlink_app_widgets
+description: Embeddable CV app pages and catalog.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  fmlink_sdk:
+    path: ../dart
+  fmlink_apps:
+    path: ../apps
+  fmlink_instrument_inputs:
+    path: ../instrument_inputs
+  material_ui: 1.11.0
+  shared_preferences: 2.5.6
+dev_dependencies:
+  shared_preferences_platform_interface: ^2.4.2
+  flutter_test:
+    sdk: flutter
+flutter:
+  assets:
+    - assets/previews/

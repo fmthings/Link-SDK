@@ -1,0 +1,276 @@
+{
+  "protocol": "FM Link Control",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "header_size": 16,
+  "max_payload": 256,
+  "max_frame": 276,
+  "magic_hex": "464c",
+  "integer_byte_order": "little",
+  "crc": "CRC-32/ISO-HDLC; reflected polynomial 0xedb88320, init/xorout 0xffffffff; check cbf43926",
+  "commands": {
+    "GET_DEVICE_INFO": 1,
+    "GET_CAPABILITIES": 2,
+    "GET_CONFIG": 3,
+    "SET_CONFIG": 4,
+    "SAVE_CONFIG": 5,
+    "GET_MIDI_MONITOR": 6,
+    "GET_USB_STATUS": 7,
+    "REBOOT": 8,
+    "GET_LINK_STATUS": 9,
+    "START_WIFI_SCAN": 10,
+    "GET_WIFI_SCAN": 11,
+    "SET_WIFI": 12,
+    "GET_MIDI_ACTIVITY": 13,
+    "GET_OUTPUT_ACTIVITY": 17,
+    "GET_CV_ASSIGNMENTS": 15,
+    "SET_CV_ASSIGNMENT": 16,
+    "GET_CV_VOLTAGE_ASSIGNMENTS": 18,
+    "SET_CV_VOLTAGE_ASSIGNMENT": 19,
+    "CV_CALIBRATION": 20,
+    "GET_CV_VOICE_ASSIGNMENTS": 21,
+    "SET_CV_VOICE_ASSIGNMENT": 22,
+    "GET_BLE_MIDI_STATUS": 23,
+    "CV_STREAM": 24,
+    "START_OTA": 25,
+    "GET_OTA_STATUS": 26,
+    "USB_FIRMWARE": 27,
+    "GET_STATUS_SNAPSHOT": 28,
+    "USB_MIDI_PORT": 29,
+    "PAD_LEARN": 30,
+    "GET_CV_HID_ASSIGNMENTS": 31,
+    "SET_CV_HID_ASSIGNMENT": 32,
+    "SET_CV_STICK_PAIR": 33
+  },
+  "status": {
+    "OK": 0,
+    "INVALID": 1,
+    "UNSUPPORTED": 2,
+    "CONFLICT": 3,
+    "BUSY": 4,
+    "STORAGE_ERROR": 5,
+    "NOT_READY": 6,
+    "FORBIDDEN": 7,
+    "SESSION_MISMATCH": 8
+  },
+  "request_fields": {
+    "START_OTA": {"0": "install:bool", "2": "session_id:uint32"},
+    "GET_OTA_STATUS": {"0?": "acknowledge received reboot result:true; omit for polling", "2?": "session_id:uint32 required for acknowledgment"},
+    "USB_FIRMWARE": "USB MIDI SysEx only: empty CBOR map probe or LE32 total, LE32 offset, 1..248 image bytes",
+    "CV_STREAM": {
+      "0": "action:uint32 (0 status, 1 claim, 2 write, 3 release)",
+      "1": "output_mask:uint32 for claim (1..255), lease:uint32 for write/release",
+      "2": "session_id:uint32 for claim/write/release",
+      "3": "start_us:uint32 for write, device clock modulo 2^32",
+      "4": "interval_us:uint32 for write, 0 for one frame",
+      "5": "samples:text lowercase hex signed 16-bit mV, frame-major and low channel first"
+    },
+    "GET_BLE_MIDI_STATUS": {},
+    "GET_DEVICE_INFO": {},
+    "GET_CAPABILITIES": {},
+    "GET_CONFIG": {},
+    "SET_CONFIG": {
+      "0": "expected_revision:uint32",
+      "1": "midi_monitor:bool",
+      "2": "session_id:uint32",
+      "3": "midi_input:uint32 (0 BLE, 1 USB, 2 TRS); source update uses keys 0,2,3 instead of 0,1,2",
+      "4": "ble_buffer_ms:uint32 (0..250); buffer update uses keys 0,2,4",
+      "5": "midi_inputs:uint32 bitmask (BLE=1 USB=2 TRS=4)",
+      "6": "clock_source:uint32 (BLE=0 USB=1 TRS=2 Clock IN=3 Link=4 from schema 7, Internal=5 from schema 10)",
+      "7": "outputs:uint32 bitmask (USB=2 TRS=4 Clock OUT=8; BLE TX unavailable)",
+      "8": "midi_clock_out:bool; routing uses keys 0,2,5,6,7,8 atomically",
+      "9": "usb_role:uint32 (1 Device, 2 Host, 3 Auto/Try.SNK in schema 6), keys 0,2,9; next boot policy, Save then reboot",
+      "10": "clock_ratio:int (schema 8: -8..-2 encodes division, 1..8 encodes multiplication); keys 0,2,10",
+      "11": "link_snap:bool (schema 9); keys 0,2,11",
+      "12": "internal_bpm:uint32 (schema 10, 20..300); keys 0,2,12"
+    },
+    "SAVE_CONFIG": {
+      "0": "expected_revision:uint32",
+      "2": "session_id:uint32"
+    },
+    "GET_MIDI_MONITOR": {
+      "0": "cursor:uint32",
+      "1": "limit:uint32 (0..6, 0 seeks tail)",
+      "2": "session_id:uint32",
+      "3": "optional filter:uint32 (0 all, 1 CV Learn inputs, 2 BLE notes, 3 USB notes, 4 TRS notes)"
+    },
+    "GET_USB_STATUS": {},
+    "GET_STATUS_SNAPSHOT": {},
+    "USB_MIDI_PORT": {"optional": "empty or {0:port,1:VID<<16|PID,2:session_id}"},
+    "GET_LINK_STATUS": {},
+    "GET_MIDI_ACTIVITY": {},
+    "GET_OUTPUT_ACTIVITY": {},
+    "GET_CV_ASSIGNMENTS": {},
+    "SET_CV_ASSIGNMENT": {"0": "dac_channel:uint32 (0..7)", "1": "assignment:uint32", "2": "session_id:uint32", "3": "next_assignment:uint32 (optional, atomically sets next channel; start 0..6)"},
+    "GET_CV_VOLTAGE_ASSIGNMENTS": {},
+    "SET_CV_VOLTAGE_ASSIGNMENT": {"0": "dac_channel:uint32 (0..7)", "1": "assignment:uint32", "2": "session_id:uint32", "3": "next_assignment:uint32 (optional, paired with field 5)", "4": "voltage_range:uint32", "5": "next_voltage_range:uint32 (present when field 3 is present)"},
+    "GET_CV_VOICE_ASSIGNMENTS": {},
+    "SET_CV_VOICE_ASSIGNMENT": {"0": "dac_channel:uint32 (0..7)", "1": "assignment:uint32 (bits 22..25 voice, 26..27 allocation)", "2": "session_id:uint32", "3": "next_assignment:uint32 (optional, paired with field 5)", "4": "voltage_range:uint32", "5": "next_voltage_range:uint32 (present when field 3 is present)"},
+    "CV_CALIBRATION": {"0": "action:uint32 (begin=0, measure=1, save=2, cancel=3, status=4)", "1": "calibration_token:uint32 (measure/save/cancel)", "2": "session_id:uint32 (all writes)", "3": "step:uint32 (measure)", "4": "meter_reading_mv:int32 (measure)"},
+    "START_WIFI_SCAN": {"2": "session_id:uint32"},
+    "GET_WIFI_SCAN": {"0": "scan_id:uint32", "1": "offset:uint32"},
+    "SET_WIFI": {"0": "ssid:text or false to disconnect", "1": "password:text (provisioning only)", "2": "session_id:uint32"},
+    "REBOOT": {
+      "0": "expected_revision:uint32 (must be clean/saved)",
+      "2": "session_id:uint32"
+    }
+  },
+  "response_fields": {
+    "START_OTA": {},
+    "USB_FIRMWARE": {},
+    "GET_OTA_STATUS": {"0": "phase:uint32", "1": "bytes:uint32", "2": "size:uint32", "3": "error:int32", "4": "version:text"},
+    "CV_STREAM": {
+      "0": "lease:uint32 (0 when unowned by the caller)",
+      "1": "free_frames:uint32",
+      "2": "device_us:uint32",
+      "3": "status only: clock_source:uint32",
+      "4": "status only: clock_ratio:int",
+      "5": "status only: sync_epoch:uint32",
+      "6": "status only: tick_us:uint32",
+      "7": "status only: period_us:uint32",
+      "8": "status only: tick_index_low32:uint32",
+      "9": "status only: pulses:uint32",
+      "10": "status only: playing:bool",
+      "11": "status only: transport:uint32",
+      "12": "status only: transport_revision:uint32",
+      "13": "status only: transport_us:uint32",
+      "14": "status only: song_position:uint32",
+      "15": "status only: output_mask:uint32"
+    },
+    "GET_BLE_MIDI_STATUS": {"0": "state:uint32 (0 idle, 1 discoverable, 2 connected)"},
+    "GET_MIDI_ACTIVITY": {"0": "active_mask:uint32 (bits 0..5)"},
+    "GET_OUTPUT_ACTIVITY": {"0": "active_mask:uint32 (bits 0..5)", "1": "cv_modes:uint32 (4 bits per output, 0..9)"},
+    "GET_CV_ASSIGNMENTS": {"0..7": "assignment:uint32 (one per DAC channel)"},
+    "SET_CV_ASSIGNMENT": {"0..7": "assignment:uint32 (one per DAC channel)"},
+    "GET_CV_VOLTAGE_ASSIGNMENTS": {"0..7": "assignment:uint32", "8..15": "voltage_range:uint32 (0=default; otherwise 1+((min+50)<<7)+(max+50), endpoints in tenths of a volt)"},
+    "SET_CV_VOLTAGE_ASSIGNMENT": {"0..7": "assignment:uint32", "8..15": "voltage_range:uint32"},
+    "GET_CV_VOICE_ASSIGNMENTS": {"0..7": "assignment:uint32 (bits 22..25 voice, 26..27 allocation)", "8..15": "voltage_range:uint32"},
+    "SET_CV_VOICE_ASSIGNMENT": {"0..7": "assignment:uint32 (bits 22..25 voice, 26..27 allocation)", "8..15": "voltage_range:uint32"},
+    "CV_CALIBRATION": {"0": "calibration_token:uint32 (0 for status)", "1": "step:uint32 (0..24; for status, 1 if a table was loaded or saved)"},
+    "START_WIFI_SCAN": {"0": "scan_id:uint32"},
+    "GET_WIFI_SCAN": {
+      "0": "next_offset:uint32 (0=end)",
+      "1+3*i": "ssid:text",
+      "2+3*i": "rssi:int32",
+      "3+3*i": "secured:bool"
+    },
+    "SET_WIFI": {},
+    "GET_LINK_STATUS": {
+      "0": "wifi_online:bool",
+      "1": "enabled:bool",
+      "2": "peers:uint32",
+      "3": "tempo_millibpm:uint32"
+    },
+    "GET_DEVICE_INFO": {
+      "0": "model:text",
+      "1": "hardware_revision:text",
+      "2": "firmware_version:text",
+      "3": "session_id:uint32"
+    },
+    "GET_CAPABILITIES": {
+      "0": "ble_midi_rx:bool",
+      "1": "usb_midi_device:bool",
+      "2": "cv_output:bool",
+      "3": "module_auto_detect:bool",
+      "4": "configured_modules:uint32",
+      "5": "output_channels:uint32",
+      "6": "channels_per_dac:uint32",
+      "7": "min_cv_mv:int32",
+      "8": "max_cv_mv:uint32",
+      "9": "max_payload:uint32"
+    },
+    "CONFIG": {
+      "0": "schema_version:uint32",
+      "1": "revision:uint32",
+      "2": "midi_monitor:bool",
+      "3": "storage_ready:bool",
+      "4": "saved_valid:bool",
+      "5": "saved_revision:uint32",
+      "6": "dirty:bool",
+      "7": "midi_inputs:uint32 (schema 4+ bitmask; schema 2/3 legacy source enum)",
+      "8": "ble_buffer_ms:uint32 (schema 3, 0..250)",
+      "9": "clock_source:uint32 (schema 4+; Link=4 requires schema 7, Internal=5 requires schema 10)",
+      "10": "outputs:uint32 (schema 4)",
+      "11": "midi_clock_out:bool (schema 4)",
+      "12": "usb_role:uint32 (schema 5+: next boot policy; Auto=3 requires schema 6)",
+      "13": "clock_ratio:int (schema 8; defaults to 1)",
+      "14": "link_snap:bool (schema 9; defaults to true)",
+      "15": "internal_bpm:uint32 (schema 10; defaults to 120)"
+    },
+    "MIDI_MONITOR": {
+      "0": "next_cursor:uint32",
+      "1": "latest_sequence:uint32",
+      "2": "lost:uint32",
+      "3": "count:uint32 (0..6)",
+      "4+2*i": "device_timestamp_ms:uint32",
+      "5+2*i": "packed_event:uint32 (see MIDI_MONITOR.md)"
+    },
+    "USB_MIDI_PORT": {"read": "{0: mounted host input port count}", "write": "empty map"},
+    "GET_STATUS_SNAPSHOT": {"0..12": "USB_STATUS fields", "13": "flags:uint32 (bit 0 Wi-Fi online, bit 1 Link enabled, bits 2..3 BLE MIDI state)", "14": "peers:uint32", "15": "tempo_millibpm:uint32"},
+    "USB_STATUS": {
+      "0": "mode:uint32 (0 idle/waiting, 1 Device, 2 Host)",
+      "1": "enabled:bool",
+      "2": "mounted:bool",
+      "3": "vbus_enabled:bool",
+      "4": "vid:uint32",
+      "5": "pid:uint32",
+      "6": "midi_port:uint32 (zero based)",
+      "7": "cable:uint32 (endpoint local)",
+      "8": "rx_events:uint32",
+      "9": "rx_dropped:uint32",
+      "10": "io_errors:uint32",
+      "11": "product:text",
+      "12": "active_policy:uint32 (1 Device, 2 Host, 3 Auto/Try.SNK); old firmware omits this key"
+    }
+  },
+  "cbor": "definite flat map; <=16 ascending unique uint32 keys; canonical uint32, negative int32, bool, UTF-8 text; no other types",
+  "permissions": "read commands public; SET/SAVE require trusted server allow_write plus matching nonzero boot session",
+  "transport": "complete frames only; reassembly/deadlines/authentication belong to adapter/session owner",
+  "config_schema_version": 10,
+  "midi_input_enum": {
+    "BLE": 0,
+    "USB": 1,
+    "TRS": 2
+  },
+  "request_variants": {
+    "SET_CONFIG": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        4
+      ],
+      [
+        0,
+        2,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        0,
+        2,
+        9
+      ],
+      [
+        0,
+        2,
+        10
+      ],
+      [0, 2, 11],
+      [0, 2, 12]
+    ]
+  }
+}
